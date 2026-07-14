@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cultura Brasileira — Um Livro em Xilogravura</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,500;9..144,600;9..144,700;9..144,900&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F3E9D2;
+    --paper-2:#EADFC3;
+    --ink:#231206;
+    --terracotta:#B5401E;
+    --ochre:#D69A2D;
+    --forest:#1F4A3D;
+    --indigo:#233257;
+    --line: rgba(35,18,6,0.18);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(ellipse at top left, #e8dcbc 0%, transparent 55%),
+      radial-gradient(ellipse at bottom right, #e2d4ae 0%, transparent 55%),
+      var(--paper);
+    color:var(--ink);
+    font-family:'Source Serif 4', serif;
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:24px;
+  }
+  /* subtle paper grain */
+  body::before{
+    content:"";
+    position:fixed; inset:0;
+    background-image:
+      repeating-linear-gradient(0deg, rgba(35,18,6,0.02) 0px, transparent 1px, transparent 3px),
+      repeating-linear-gradient(90deg, rgba(35,18,6,0.015) 0px, transparent 1px, transparent 3px);
+    pointer-events:none;
+    z-index:1;
+  }
+
+  .book{
+    position:relative;
+    width:min(920px, 100%);
+    height:min(680px, 88vh);
+    background:var(--paper);
+    border:3px solid var(--ink);
+    box-shadow: 10px 10px 0 rgba(35,18,6,0.9);
+    overflow:hidden;
+    z-index:2;
+  }
+
+  /* corner ticks – letterpress registration marks */
+  .book::before, .book::after{
+    content:"";
+    position:absolute;
+    width:14px;height:14px;
+    border:2px solid var(--ink);
+    z-index:5;
+  }
+  .book::before{ top:10px; left:10px; border-right:none; border-bottom:none;}
+  .book::after{ bottom:10px; right:10px; border-left:none; border-top:none;}
+
+  .page{
+    position:absolute; inset:0;
+    padding:56px 64px 78px;
+    display:none;
+    flex-direction:column;
+    overflow-y:auto;
+  }
+  .page.active{ display:flex; animation: turn .5s ease; }
+  @keyframes turn{
+    from{ opacity:0; transform: perspective(1200px) rotateY(-6deg) translateX(14px); }
+    to{ opacity:1; transform: none; }
+  }
+  .page::-webkit-scrollbar{ width:8px; }
+  .page::-webkit-scrollbar-thumb{ background:var(--line); }
+
+  .eyebrow{
+    font-family:'Space Mono', monospace;
+    font-size:11.5px;
+    letter-spacing:.18em;
+    text-transform:uppercase;
+    color:var(--terracotta);
+    display:flex; align-items:center; gap:10px;
+    margin-bottom:10px;
+  }
+  .eyebrow::before{ content:""; width:26px; height:2px; background:var(--terracotta); display:inline-block; }
+
+  h1.display{
+    font-family:'Fraunces', serif;
+    font-optical-sizing:auto;
+    font-weight:900;
+    font-size:clamp(30px, 4.2vw, 46px);
+    line-height:1.02;
+    margin:0 0 14px;
+    color:var(--ink);
+  }
+  h2.chapter-title{
+    font-family:'Fraunces', serif;
+    font-weight:800;
+    font-size:clamp(26px,3.4vw,38px);
+    line-height:1.05;
+    margin:2px 0 18px;
+    color:var(--ink);
+  }
+  h3.sub{
+    font-family:'Fraunces', serif;
+    font-weight:700;
+    font-size:19px;
+    margin:22px 0 8px;
+    color:var(--forest);
+  }
+  p{ font-size:15.5px; line-height:1.68; margin:0 0 12px; color:#3a2818; }
+  strong{ color:var(--ink); }
+  .lede{ font-size:17px; line-height:1.6; color:var(--ink); font-style:italic; }
+
+  .rule{
+    border:none; height:1px;
+    background:repeating-linear-gradient(90deg, var(--ink) 0 6px, transparent 6px 11px);
+    opacity:.55;
+    margin:16px 0 20px;
+  }
+
+  ul.folk-list{ list-style:none; margin:8px 0 14px; padding:0; }
+  ul.folk-list li{
+    padding:9px 0 9px 22px;
+    border-bottom:1px dashed var(--line);
+    font-size:15px; line-height:1.55;
+    position:relative;
+    color:#3a2818;
+  }
+  ul.folk-list li::before{
+    content:"✦"; position:absolute; left:0; top:9px; color:var(--terracotta); font-size:11px;
+  }
+  ul.folk-list li b{ color:var(--ink); font-family:'Fraunces',serif; font-weight:700; }
+
+  .grid2{ display:grid; grid-template-columns:1fr 1fr; gap:18px 26px; }
+  @media (max-width:700px){ .grid2{ grid-template-columns:1fr; } }
+
+  .card{
+    border:1.5px solid var(--ink);
+    padding:14px 16px;
+    background:rgba(255,255,255,0.25);
+    position:relative;
+  }
+  .card .tag{
+    font-family:'Space Mono',monospace; font-size:10px; letter-spacing:.14em; text-transform:uppercase;
+    color:var(--forest); margin-bottom:6px; display:block;
+  }
+  .card p{ font-size:14px; margin:0; }
+  .card b{ font-family:'Fraunces',serif; font-size:15.5px; }
+
+  /* woodcut sun icon */
+  .sun{ width:46px; height:46px; flex-shrink:0; }
+
+  /* COVER */
+  .cover{
+    justify-content:center; align-items:center; text-align:center;
+    background:
+      radial-gradient(circle at 50% 30%, rgba(213,154,45,0.25), transparent 60%),
+      var(--paper);
+    position:relative;
+  }
+  .cover .frame{
+    border:2.5px solid var(--ink);
+    padding:46px 40px;
+    max-width:560px;
+    position:relative;
+  }
+  .cover .frame::before{
+    content:""; position:absolute; inset:8px; border:1px solid var(--ink); opacity:.5; pointer-events:none;
+  }
+  .cover .kicker{
+    font-family:'Space Mono',monospace; font-size:12px; letter-spacing:.3em; text-transform:uppercase;
+    color:var(--terracotta); margin-bottom:18px;
+  }
+  .cover h1{
+    font-family:'Fraunces',serif; font-weight:900; font-size:clamp(38px,6vw,64px);
+    line-height:0.95; margin:0 0 6px; color:var(--ink);
+  }
+  .cover .sub{
+    font-family:'Fraunces',serif; font-style:italic; font-weight:500; font-size:18px;
+    color:var(--forest); margin-bottom:22px;
+  }
+  .cover .authors{
+    font-family:'Space Mono',monospace; font-size:11.5px; letter-spacing:.06em;
+    color:var(--ink); line-height:1.9; margin-top:20px;
+    border-top:1px dashed var(--line); padding-top:16px;
+  }
+  .cover .authors span{ display:block; }
+  .cover .authors .lbl{ color:var(--terracotta); letter-spacing:.2em; text-transform:uppercase; font-size:10px; margin-bottom:6px; }
+
+  /* TOC */
+  .toc-list{ list-style:none; padding:0; margin:6px 0 0; flex:1; }
+  .toc-list li{
+    display:flex; align-items:baseline; gap:12px;
+    padding:11px 2px; border-bottom:1px dashed var(--line);
+    cursor:pointer; transition:transform .15s ease;
+  }
+  .toc-list li:hover{ transform:translateX(4px); }
+  .toc-list li .num{ font-family:'Space Mono',monospace; color:var(--terracotta); font-size:13px; width:26px; }
+  .toc-list li .t{ font-family:'Fraunces',serif; font-weight:600; font-size:16.5px; flex:1; }
+  .toc-list li .p{ font-family:'Space Mono',monospace; font-size:11px; color:var(--forest); opacity:.8; }
+
+  /* NAV */
+  .navbar{
+    position:absolute; left:0; right:0; bottom:0;
+    height:56px; border-top:2px solid var(--ink);
+    display:flex; align-items:center; justify-content:space-between;
+    padding:0 22px; background:var(--paper-2);
+    z-index:6; font-family:'Space Mono',monospace; font-size:12px;
+  }
+  .navbar button{
+    font-family:'Space Mono',monospace; font-size:12px; letter-spacing:.05em;
+    background:var(--ink); color:var(--paper); border:none;
+    padding:9px 16px; cursor:pointer; text-transform:uppercase;
+  }
+  .navbar button:disabled{ opacity:.3; cursor:default; }
+  .navbar button:hover:not(:disabled){ background:var(--terracotta); }
+  .dots{ display:flex; gap:6px; align-items:center; }
+  .dot{ width:6px; height:6px; border-radius:50%; background:var(--line); cursor:pointer; }
+  .dot.on{ background:var(--terracotta); width:8px; height:8px; }
+  .pageno{ color:var(--ink); opacity:.7; }
+
+  .footnote{
+    margin-top:auto; padding-top:14px; font-family:'Space Mono',monospace;
+    font-size:10.5px; letter-spacing:.05em; color:var(--forest); opacity:.75;
+  }
+
+  .divider-icon{ display:flex; justify-content:center; margin:18px 0; opacity:.6; }
+</style>
+</head>
+<body>
+
+<div class="book" id="book">
+
+  <!-- PAGE 0: CAPA -->
+  <section class="page active" data-title="Capa">
+    <div class="cover" style="flex:1; display:flex;">
+      <div class="frame">
+        <div class="kicker">Coleção Raízes · Volume I</div>
+        <h1>CULTURA<br>BRASILEIRA</h1>
+        <div class="sub">das raízes indígenas ao Brasil de hoje</div>
+        <svg class="sun" viewBox="0 0 100 100" style="margin:0 auto;">
+          <circle cx="50" cy="50" r="16" fill="none" stroke="#231206" stroke-width="3"/>
+          <g stroke="#231206" stroke-width="3">
+            <line x1="50" y1="6" x2="50" y2="20"/>
+            <line x1="50" y1="80" x2="50" y2="94"/>
+            <line x1="6" y1="50" x2="20" y2="50"/>
+            <line x1="80" y1="50" x2="94" y2="50"/>
+            <line x1="18" y1="18" x2="28" y2="28"/>
+            <line x1="72" y1="72" x2="82" y2="82"/>
+            <line x1="82" y1="18" x2="72" y2="28"/>
+            <line x1="28" y1="72" x2="18" y2="82"/>
+          </g>
+        </svg>
+        <div class="authors">
+          <span class="lbl">Uma obra de</span>
+          <span>João Lovato</span>
+          <span>Julia Duerval</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PAGE 1: SUMARIO -->
+  <section class="page" data-title="Sumário">
+    <div class="eyebrow">Sumário</div>
+    <h2 class="chapter-title">O que você vai encontrar aqui</h2>
+    <hr class="rule">
+    <ul class="toc-list" id="tocList"></ul>
+    <div class="footnote">Livro digital interativo — use as setas ou toque nos itens acima para navegar</div>
+  </section>
+
+  <!-- PAGE 2: ORIGENS -->
+  <section class="page">
+    <div class="eyebrow">Capítulo I</div>
+    <h2 class="chapter-title">As Origens da Cultura Brasileira</h2>
+    <p class="lede">A cultura brasileira nasce de um encontro — nem sempre pacífico — entre três matrizes fundamentais, e se reinventa desde então com cada onda de gente que chega às suas terras.</p>
+    <hr class="rule">
+    <h3 class="sub">A matriz indígena</h3>
+    <p>Antes de 1500, o território hoje chamado Brasil já era habitado por centenas de povos originários — Tupi, Guarani, Jê, Aruaque e muitos outros — com línguas, mitologias, técnicas agrícolas e formas de organização social próprias. Dessa base vêm palavras do nosso vocabulário cotidiano (Tupi-Guarani está na raiz de "Ipanema", "Curitiba", "mandioca", "pipoca"), hábitos alimentares, o uso de plantas medicinais e boa parte do imaginário do folclore nacional.</p>
+    <h3 class="sub">A matriz portuguesa</h3>
+    <p>A colonização portuguesa, a partir de 1500, trouxe a língua que se tornaria o português brasileiro, a religião católica, o sistema de organização política e o modelo econômico baseado em grandes propriedades voltadas à exportação — primeiro o pau-brasil, depois a cana-de-açúcar. Foi também o período em que se consolidou uma sociedade profundamente desigual, marcada pela escravização.</p>
+    <h3 class="sub">A matriz africana</h3>
+    <p>Estima-se que o Brasil recebeu, ao longo de mais de três séculos, o maior contingente de pessoas escravizadas da história do tráfico transatlântico. Apesar da violência desse processo, os povos africanos — de diferentes etnias, como bantos e iorubás — deixaram uma marca definitiva: religiões como o Candomblé e a Umbanda, a culinária, o samba e outros ritmos, a capoeira, expressões da língua e uma estética que atravessa a cultura brasileira até hoje.</p>
+    <h3 class="sub">As novas ondas migratórias</h3>
+    <p>A partir do século XIX e sobretudo entre 1870 e 1950, o Brasil recebeu grandes levas de imigrantes italianos, alemães, japoneses, sírio-libaneses, espanhóis e, mais recentemente, bolivianos, haitianos e venezuelanos. Cada grupo somou sotaques, festas, receitas e ofícios a um país que se define, culturalmente, pela mistura — o que muitos historiadores chamam de miscigenação ou sincretismo cultural.</p>
+  </section>
+
+  <!-- PAGE 3: FOLCLORE -->
+  <section class="page">
+    <div class="eyebrow">Capítulo II</div>
+    <h2 class="chapter-title">Folclore Brasileiro</h2>
+    <p class="lede">Um imenso repertório de lendas, mitos e personagens fantásticos, nascido sobretudo da mitologia indígena e reelaborado por gerações de contadores de histórias por todo o país.</p>
+    <hr class="rule">
+    <ul class="folk-list">
+      <li><b>Saci-Pererê:</b> menino negro de uma perna só, cachimbo na boca e carapuça vermelha que concede um pedido a quem rouba sua carapuça — travesso, símbolo maior do folclore nacional.</li>
+      <li><b>Curupira:</b> protetor da floresta, pés virados para trás para confundir caçadores e madeireiros — um dos primeiros "guardiões ambientais" do imaginário brasileiro.</li>
+      <li><b>Iara:</b> a "mãe d'água", sereia dos rios que encanta com o canto quem navega sozinho pelas águas da Amazônia.</li>
+      <li><b>Boitatá:</b> serpente de fogo que vigia as matas à noite, associada às luzes misteriosas vistas sobre os pântanos.</li>
+      <li><b>Boto-cor-de-rosa:</b> lenda amazônica do boto que se transforma em um rapaz elegante nas festas ribeirinhas.</li>
+      <li><b>Mula-sem-cabeça e Lobisomem:</b> figuras de assombração trazidas e transformadas a partir de tradições ibéricas, muito presentes no interior do país.</li>
+      <li><b>Boi-Bumbá (Bumba Meu Boi):</b> auto popular que mistura música, dança e teatro em torno da morte e ressurreição de um boi — celebrado com grande força no Maranhão e no Amazonas (Parintins).</li>
+      <li><b>Festas Juninas:</b> celebrações de São João que reúnem quadrilha, fogueira, comidas de milho e trajes caipiras, especialmente fortes no Nordeste.</li>
+    </ul>
+  </section>
+
+  <!-- PAGE 4: COMIDAS -->
+  <section class="page">
+    <div class="eyebrow">Capítulo III</div>
+    <h2 class="chapter-title">Comidas do Brasil</h2>
+    <p class="lede">A culinária brasileira muda de cara a cada região — mas carrega em toda parte a mesma herança tripla: indígena, portuguesa e africana.</p>
+    <hr class="rule">
+    <div class="grid2">
+      <div class="card"><span class="tag">Nacional</span><b>Feijoada</b><p>Ensopado de feijão preto com carnes suínas, servido com arroz, farofa, couve e laranja — prato símbolo do país, de origem afro-brasileira.</p></div>
+      <div class="card"><span class="tag">Sudeste</span><b>Pão de queijo</b><p>Pãozinho de polvilho e queijo, herança mineira que hoje viaja o país inteiro no café da manhã.</p></div>
+      <div class="card"><span class="tag">Norte</span><b>Açaí e tacacá</b><p>A polpa do açaí, fruto amazônico, e o tacacá com tucupi e jambu mostram a força da culinária indígena ainda viva na região Norte.</p></div>
+      <div class="card"><span class="tag">Nordeste</span><b>Moqueca e acarajé</b><p>Peixe ou camarão ao leite de coco e dendê, e o bolinho de feijão-fradinho frito — pratos de raiz africana, símbolos da Bahia.</p></div>
+      <div class="card"><span class="tag">Sul</span><b>Churrasco</b><p>Tradição gaúcha de carne assada na brasa, herdada dos costumes dos peões de estância, hoje ritual social em todo o país.</p></div>
+      <div class="card"><span class="tag">Centro-Oeste</span><b>Pequi e pamonha</b><p>Ingredientes do Cerrado e do milho verde marcam a cozinha caipira e ribeirinha dessa região.</p></div>
+    </div>
+    <p style="margin-top:16px;">Outros ícones completam esse mapa: a farofa, o guaraná, a caipirinha (feita com cachaça, destilado genuinamente brasileiro), o brigadeiro e o cafezinho — servido em qualquer casa, a qualquer hora, como gesto de hospitalidade.</p>
+  </section>
+
+  <!-- PAGE 5: AGRO -->
+  <section class="page">
+    <div class="eyebrow">Capítulo IV</div>
+    <h2 class="chapter-title">Agro: a Força da Terra</h2>
+    <p class="lede">Poucos países têm uma identidade tão entrelaçada com o campo. O agronegócio é hoje um dos maiores motores econômicos e também parte da cultura e da paisagem humana do país.</p>
+    <hr class="rule">
+    <h3 class="sub">Um gigante agrícola</h3>
+    <p>O Brasil está entre os maiores produtores e exportadores mundiais de soja, café, cana-de-açúcar, carne bovina, suco de laranja e algodão. Esse protagonismo vem de um território continental, clima favorável e décadas de investimento em pesquisa agropecuária, com destaque para a Embrapa, que ajudou a viabilizar a agricultura tropical em larga escala, incluindo a ocupação produtiva do Cerrado.</p>
+    <h3 class="sub">Agricultura familiar e agronegócio</h3>
+    <p>Ao lado das grandes lavouras de exportação, a agricultura familiar segue responsável por boa parte dos alimentos que chegam à mesa do brasileiro — feijão, mandioca, hortaliças e frutas. As duas realidades, muitas vezes tratadas como opostas, convivem e sustentam, juntas, a economia rural do país.</p>
+    <h3 class="sub">O campo na cultura</h3>
+    <p>O agro também é cultura: rodeios, festas do peão, música sertaneja, cavalgadas e feiras agropecuárias movimentam o interior do Brasil e criam uma identidade "caipira" e "sertaneja" tão brasileira quanto o Carnaval — reflexo de um país que, mesmo urbanizado, mantém laços fortes com a vida rural.</p>
+  </section>
+
+  <!-- PAGE 6: MUSICA -->
+  <section class="page">
+    <div class="eyebrow">Capítulo V</div>
+    <h2 class="chapter-title">Música Brasileira</h2>
+    <p class="lede">Poucas culturas produziram uma variedade tão grande de gêneros musicais próprios — cada um nascido de uma mistura específica de raízes, região e época.</p>
+    <hr class="rule">
+    <ul class="folk-list">
+      <li><b>Samba:</b> nascido no início do século XX nos morros cariocas, de raiz afro-brasileira, é a espinha dorsal do Carnaval e um dos maiores símbolos culturais do país.</li>
+      <li><b>Bossa Nova:</b> surgida no fim dos anos 1950 no Rio de Janeiro, uniu samba e jazz em um som mais suave, projetando o Brasil no cenário musical internacional.</li>
+      <li><b>MPB (Música Popular Brasileira):</b> guarda-chuva que reúne artistas de grande relevância poética e musical desde os anos 1960, muitos deles ligados também à resistência cultural durante a ditadura militar.</li>
+      <li><b>Forró:</b> ritmo nordestino tocado com sanfona, zabumba e triângulo, tradicionalmente associado às festas juninas.</li>
+      <li><b>Sertanejo:</b> gênero de raiz caipira que hoje domina as paradas de sucesso, com fases como a "dupla caipira" clássica e o sertanejo universitário contemporâneo.</li>
+      <li><b>Funk carioca:</b> criado nas comunidades do Rio de Janeiro a partir dos anos 1980, tornou-se um dos gêneros brasileiros mais ouvidos globalmente na atualidade.</li>
+      <li><b>Axé:</b> ritmo baiano dançante ligado ao Carnaval de Salvador, com forte influência afro-brasileira e caribenha.</li>
+    </ul>
+  </section>
+
+  <!-- PAGE 7: FILMES -->
+  <section class="page">
+    <div class="eyebrow">Capítulo VI</div>
+    <h2 class="chapter-title">Cinema Brasileiro</h2>
+    <p class="lede">Do engajamento político do Cinema Novo ao reconhecimento internacional recente, o cinema brasileiro construiu uma identidade própria dentro e fora do país.</p>
+    <hr class="rule">
+    <h3 class="sub">Cinema Novo</h3>
+    <p>Nos anos 1960, um grupo de cineastas liderado por Glauber Rocha propôs um cinema autoral, de baixo orçamento e forte crítica social, resumido no lema "uma câmera na mão e uma ideia na cabeça". O movimento colocou o Brasil no mapa do cinema autoral mundial.</p>
+    <h3 class="sub">Retomada e reconhecimento internacional</h3>
+    <p>Após um período de retração na produção nacional, os anos 1990 e 2000 trouxeram a chamada "retomada do cinema brasileiro", com filmes que ganharam projeção mundial ao retratar a desigualdade social, a violência urbana e a diversidade do país — casos que se tornaram referência sobre a realidade das periferias e do interior brasileiro.</p>
+    <h3 class="sub">O Brasil no Oscar</h3>
+    <p>O cinema nacional acumula indicações e prêmios internacionais ao longo das décadas, culminando na conquista, em 2025, do primeiro Oscar de Melhor Filme Internacional da história do país — um marco que reafirmou o cinema como uma das expressões culturais brasileiras de maior alcance global.</p>
+  </section>
+
+  <!-- PAGE 8: TEATRO -->
+  <section class="page">
+    <div class="eyebrow">Capítulo VII</div>
+    <h2 class="chapter-title">Teatro Brasileiro</h2>
+    <p class="lede">Do palco a serviço da catequese aos palcos de resistência política, o teatro brasileiro sempre esteve ligado ao seu tempo.</p>
+    <hr class="rule">
+    <h3 class="sub">Origens jesuíticas</h3>
+    <p>O teatro no Brasil começa ainda no século XVI, com os "autos" escritos pelo padre José de Anchieta, usados como ferramenta de catequese dos povos indígenas — uma das primeiras formas de expressão cênica organizada no país.</p>
+    <h3 class="sub">Modernização e teatro engajado</h3>
+    <p>No século XX, companhias como o Teatro Brasileiro de Comédia e o Teatro de Arena renovaram a linguagem cênica nacional. Nos anos 1960 e 1970, mesmo sob censura da ditadura militar, o teatro se tornou um dos principais espaços de crítica política, com destaque para Augusto Boal, criador do "Teatro do Oprimido" — método que transforma o público em participante ativo da encenação e que hoje é estudado e praticado em diversos países.</p>
+    <h3 class="sub">Teatro contemporâneo</h3>
+    <p>Hoje o Brasil tem uma cena teatral plural, que vai de grandes musicais em São Paulo e no Rio de Janeiro a grupos experimentais e comunitários espalhados pelo país, muitos deles voltados à valorização de identidades regionais, indígenas e afro-brasileiras.</p>
+  </section>
+
+  <!-- PAGE 9: OUTRAS MANIFESTACOES -->
+  <section class="page">
+    <div class="eyebrow">Capítulo VIII</div>
+    <h2 class="chapter-title">Outras Manifestações Culturais</h2>
+    <p class="lede">A cultura brasileira não caberia em poucos capítulos — aqui estão outras expressões essenciais para entender o país.</p>
+    <hr class="rule">
+    <div class="grid2">
+      <div class="card"><span class="tag">Festa</span><b>Carnaval</b><p>Maior festa popular do país, reúne desfiles de escolas de samba, blocos de rua e trios elétricos, com tradições distintas em cada região.</p></div>
+      <div class="card"><span class="tag">Corpo e luta</span><b>Capoeira</b><p>Manifestação afro-brasileira que mistura luta, dança e música ao som do berimbau — reconhecida como Patrimônio Cultural Imaterial da Humanidade.</p></div>
+      <div class="card"><span class="tag">Literatura</span><b>Cordel e prosa nacional</b><p>Da literatura de cordel nordestina, impressa em xilogravura, a autores como Machado de Assis e Jorge Amado, a literatura brasileira retrata o país em suas múltiplas faces.</p></div>
+      <div class="card"><span class="tag">Artes visuais</span><b>Modernismo brasileiro</b><p>Artistas como Tarsila do Amaral e Cândido Portinari construíram, a partir dos anos 1920, uma linguagem visual própria, inspirada nas cores e temas nacionais.</p></div>
+      <div class="card"><span class="tag">Religiosidade</span><b>Sincretismo</b><p>Candomblé, Umbanda, catolicismo popular e outras tradições convivem e se misturam, resultado direto do encontro entre matrizes africana, indígena e europeia.</p></div>
+      <div class="card"><span class="tag">Esporte</span><b>Futebol</b><p>Mais que um esporte, é linguagem popular e identidade nacional — o Brasil é o país com mais títulos de Copa do Mundo da história.</p></div>
+    </div>
+  </section>
+
+  <!-- PAGE 10: CONSIDERACOES FINAIS -->
+  <section class="page">
+    <div class="eyebrow">Encerramento</div>
+    <h2 class="chapter-title">Considerações Finais</h2>
+    <hr class="rule">
+    <p class="lede">A cultura brasileira é, antes de tudo, um processo — não um ponto de chegada.</p>
+    <p>Ela nasce do encontro, muitas vezes violento, entre povos indígenas, africanos e europeus, e segue se transformando a cada nova geração, a cada novo movimento migratório, a cada ritmo, prato ou lenda que se reinventa em alguma parte do território. Falar de "cultura brasileira" no singular é, na verdade, falar de centenas de culturas regionais, étnicas e sociais que convivem — às vezes em harmonia, às vezes em tensão — sob a mesma bandeira.</p>
+    <p>Este livro reuniu apenas uma amostra dessa imensidão: o folclore que povoa a imaginação popular, a mesa que muda de sabor a cada estado, a força do campo, os sons que nascem nos morros e no sertão, as telas e os palcos que contam a história do país, e tantas outras manifestações que seguem, todos os dias, redefinindo o que significa ser brasileiro.</p>
+    <div class="divider-icon">
+      <svg width="60" height="30" viewBox="0 0 60 30">
+        <path d="M2 15 Q 15 2, 30 15 T 58 15" fill="none" stroke="#231206" stroke-width="2"/>
+      </svg>
+    </div>
+    <p class="footnote" style="margin-top:0;">Trabalho elaborado por João Lovato e Julia Duerval.</p>
+  </section>
+
+</div>
+
+<div class="navbar" style="width:min(920px, 100%); position:fixed; bottom:24px; left:50%; transform:translateX(-50%);"></div>
+
+<script>
+  const pages = document.querySelectorAll('.page');
+  const bookEl = document.getElementById('book');
+  let current = 0;
+
+  // build navbar inside the book (absolute) instead of fixed duplicate
+  document.querySelector('.navbar').remove();
+  const nav = document.createElement('div');
+  nav.className = 'navbar';
+  nav.innerHTML = `
+    <button id="prevBtn">&larr; Anterior</button>
+    <div class="dots" id="dots"></div>
+    <span class="pageno" id="pageno"></span>
+    <button id="nextBtn">Próxima &rarr;</button>
+  `;
+  bookEl.appendChild(nav);
+
+  const dotsWrap = document.getElementById('dots');
+  pages.forEach((_, i) => {
+    const d = document.createElement('div');
+    d.className = 'dot' + (i === 0 ? ' on' : '');
+    d.addEventListener('click', () => goTo(i));
+    dotsWrap.appendChild(d);
+  });
+
+  const titles = [
+    ['Capa',''],
+    ['Sumário',''],
+    ['I','As Origens'],
+    ['II','Folclore'],
+    ['III','Comidas'],
+    ['IV','Agro'],
+    ['V','Música'],
+    ['VI','Filmes'],
+    ['VII','Teatro'],
+    ['VIII','Outras Manifestações'],
+    ['','Considerações Finais']
+  ];
+
+  const tocList = document.getElementById('tocList');
+  titles.forEach((t, i) => {
+    if (i === 0 || i === 1) return;
+    const li = document.createElement('li');
+    li.innerHTML = `<span class="num">${t[0]}</span><span class="t">${t[1]}</span><span class="p">${String(i+1).padStart(2,'0')}</span>`;
+    li.addEventListener('click', () => goTo(i));
+    tocList.appendChild(li);
+  });
+
+  function render(){
+    pages.forEach((p,i) => p.classList.toggle('active', i === current));
+    document.querySelectorAll('.dot').forEach((d,i) => d.classList.toggle('on', i === current));
+    document.getElementById('pageno').textContent = `${String(current+1).padStart(2,'0')} / ${String(pages.length).padStart(2,'0')}`;
+    document.getElementById('prevBtn').disabled = current === 0;
+    document.getElementById('nextBtn').disabled = current === pages.length - 1;
+  }
+  function goTo(i){ current = Math.max(0, Math.min(pages.length-1, i)); render(); }
+
+  document.getElementById('prevBtn').addEventListener('click', () => goTo(current-1));
+  document.getElementById('nextBtn').addEventListener('click', () => goTo(current+1));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight') goTo(current+1);
+    if (e.key === 'ArrowLeft') goTo(current-1);
+  });
+
+  render();
+</script>
+
+</body>
+</html>
